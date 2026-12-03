@@ -3,9 +3,6 @@ from utility import *
 def parseRows(rows):
   return [int(x) for x in rows]
 
-def evaluateRow(row):
-  return 1
-
 def solve(part):
   rows=openFile("raw.txt")
   rows=parseRows(rows)
