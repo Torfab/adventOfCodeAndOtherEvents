@@ -1,8 +1,5 @@
 from utility import *
 
-def parseRows(rows):
-  return rows
-
 def validSquare(tree, distance, trees, part):
   if part==1:
     distanceI=1
