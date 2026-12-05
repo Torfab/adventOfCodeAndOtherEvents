@@ -351,6 +351,8 @@ def homeMadePermutationsDeprecated(elements, subPermutation, totalLength, result
 
 def homeMadeDispositions(elements, slots):
     """
+    BEFORE GOING FOR DISPOSITION CONSIDER DISPOSITION PORBLEM LIKE GRAPH TRASVERSAL PROBLEM
+
     elements: dict
         e.g. {"a": 3, "b": 2}
         meaning we can use 'a' up to 3 times, 'b' up to 2 times
