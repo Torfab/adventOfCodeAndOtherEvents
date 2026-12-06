@@ -553,3 +553,24 @@ def hartley_Entropy(coords):
 
   # Total bounding-box entropy (log2(width * height))
   return entropy_y + entropy_x
+
+#Useful for triangulation
+def buildCircleCoordinatesFromDistance(coordinate, distance):
+  circle=set()
+  for i in range(0, distance+1):
+    circle.add(sumTupleValueByValue(coordinate, (i, distance-i)))
+    circle.add(sumTupleValueByValue(coordinate, (i, -(distance-i))))
+    circle.add(sumTupleValueByValue(coordinate, (-i, distance-i)))
+    circle.add(sumTupleValueByValue(coordinate, (-i, -(distance-i))))
+  return circle
+
+#triangulate a cell in a grid, need argument as tuple (coord, distance)
+def triangulate(coordDistance1, coordDistance2, coordDistance3):
+  circle1=buildCircleCoordinatesFromDistance(coordDistance1[0], coordDistance1[1])
+  circle2=buildCircleCoordinatesFromDistance(coordDistance2[0], coordDistance2[1])
+  circle3=buildCircleCoordinatesFromDistance(coordDistance3[0], coordDistance3[1])
+  result=circle1&circle2&circle3
+
+  if len(result)!=1:
+    print("error, found", len(result), "possible solutions")
+  return result.pop()
