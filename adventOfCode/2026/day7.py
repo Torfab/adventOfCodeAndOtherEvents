@@ -7,11 +7,15 @@ def insertNotFindableYet(notFindableYet, el1, el2):
   notFindableYet.append({"element": el1, "need":[el2], "mode": "is", "value": None})
   notFindableYet.append({"element": el2, "need":[el1], "mode": "is", "value": None})
 
+  toAdd=[]
   for element in notFindableYet:
-    if(element["element"]==el1 and "mode"=="is" and element["need"][0]!=el2):
-      notFindableYet.append({"element": el2, "need":element["need"], "mode": "is", "value": None})
-    elif (element["element"]==el2 and "mode"=="is" and element["need"][0]!=el1):
-      notFindableYet.append({"element": el1, "need": element["need", "mode": "is", "value": None]})
+    if(element["element"]==el1 and element["mode"]=="is" and element["need"][0]!=el2):
+      toAdd.append({"element": el2, "need":element["need"], "mode": "is", "value": None})
+    elif (element["element"]==el2 and element["mode"]=="is" and element["need"][0]!=el1):
+      toAdd.append({"element": el1, "need": element["need"], "mode": "is", "value": None})
+
+  for element in toAdd:
+    notFindableYet.append(element)
 
 
 def checkAndInsertBetween(myGrid, reverseGrid, element, firstElement, secondElement, notFindableYet):
@@ -28,6 +32,11 @@ def checkAndInsertBetween(myGrid, reverseGrid, element, firstElement, secondElem
   #POTREI AVERE GIA ELEMENT E USARLO PER CALCOLARE UNO DEGLI ESTREMI
   elif(reverseGrid.get(element)!= None):
     tupleElement=reverseGrid[element]
+    notFindableYet.append({"element": element, "need": [firstElement, secondElement], "mode":"found", "value":None})
+    for findable in notFindableYet:
+      if findable["mode"]=="between":
+        if firstElement in findable["need"] and secondElement in findable["need"]:
+          insertGridReverseGrid(myGrid, reverseGrid, findable["element"], reverseGrid[element])
     #POSSO TROVARE IL SECONDO ELEMENTO
     if(reverseGrid.get(firstElement)!=None):
       tupleFirstElement=reverseGrid[firstElement]
@@ -37,24 +46,30 @@ def checkAndInsertBetween(myGrid, reverseGrid, element, firstElement, secondElem
     elif(reverseGrid.get(secondElement)!=None):
       tupleSecondElement=reverseGrid[secondElement]
       movement=(tupleElement[0]-tupleSecondElement[0], tupleElement[1]-tupleSecondElement[1])
-      insertGridReverseGrid(myGrid, reverseGrid, secondElement, sumTupleValueByValue(tupleElement, movement))
+      insertGridReverseGrid(myGrid, reverseGrid, firstElement, sumTupleValueByValue(tupleElement, movement))
   else:
     # Mi manca sempre almeno un elemento
     # INSERISCO tutte e 3 le possibilità in notFindableYet
-
+    fastBreak=False
     for temp in notFindableYet:
       #LO TROVO UGUALE
       if firstElement in temp["need"] and secondElement in temp["need"]:
-        insertNotFindableYet(notFindableYet, element, temp["element"])
+        if temp["mode"]=="between":
+          insertNotFindableYet(notFindableYet, element, temp["element"])
+        if temp["mode"]=="found":
+          insertGridReverseGrid(myGrid, reverseGrid, element, reverseGrid[temp["element"]])
+          fastBreak=True
+
       #LO TROVO FREGATO
-      if element in temp["element"] and temp["mode"]=="between" and firstElement in temp["need"]:
+      elif element == temp["element"] and temp["mode"]=="between" and firstElement in temp["need"]:
         other=list(set(temp["need"]) - set([firstElement]))[0]
         insertNotFindableYet(notFindableYet, secondElement, other)
       #LO TROVO FREGATO L'ALTR
-      if element in temp["element"] and temp["mode"]=="between" and secondElement in temp["need"]:
+      elif element == temp["element"] and temp["mode"]=="between" and secondElement in temp["need"]:
         other=list(set(temp["need"]) - set([secondElement]))[0]
         insertNotFindableYet(notFindableYet, firstElement, other)
-
+    if fastBreak:
+      checkIfPossible(myGrid, reverseGrid, notFindableYet)
 
     notFindableYet.append({"element": element, "need":[firstElement, secondElement], "mode": "between", "value": None})
     notFindableYet.append({"element": firstElement, "need":[element, secondElement], "mode": "over", "value": None})
@@ -74,7 +89,6 @@ def checkAndInsertMovement(myGrid, reverseGrid, element, lastElement, myMovement
     insertGridReverseGrid(myGrid, reverseGrid, element, myTuple)
   #MAGARI AL CONTRARIO
   elif (reverseGrid.get(element)!=None):
-    
     myTuple=sumTupleValueByValue(reverseGrid[element], antiMovement)
     insertGridReverseGrid(myGrid, reverseGrid, lastElement, myTuple)
   # NON PSSO DIRE NIENTE INSERISCO ENTRAMBI I CASI
@@ -89,8 +103,11 @@ def checkIfPossible(myGrid, reverseGrid, notFindableYet):
   restart=False
   for e in reversed(range(len(notFindableYet))):
     element=notFindableYet[e]
-    if reverseGrid.get(element["element"])!=None:
-      notFindableYet.pop(e)
+    if reverseGrid.get(element["element"])!=None and element["mode"]!="found":
+      popped=notFindableYet.pop(e)
+      if(popped["mode"]=="between"):
+        print("successo", popped)
+        notFindableYet.append({"element": popped["element"], "need": popped["need"], "mode":"found", "value":None})
 
   for e in range(len(notFindableYet)):
     element=notFindableYet[e]
@@ -158,7 +175,8 @@ def solve(part):
     return str(reverseGrid["SHOVEL"][0])+","+str(reverseGrid["SHOVEL"][1])
 
   print(notFindableYet)
-  # print("findable", list(reverseGrid.keys()))
+  print("findable", list(reverseGrid.keys()))
+  print("not findable", set([x["element"] for x in notFindableYet]))
   print(len(reverseGrid))
   print(len(notFindableYet))
 
