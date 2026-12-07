@@ -1,5 +1,4 @@
 from utility import *
-import math
 
 def insertGridReverseGrid(myGrid, reverseGrid, element, myTuple):
   reverseGrid[element]=myTuple
@@ -113,9 +112,10 @@ def checkIfPossible(myGrid, reverseGrid, notFindableYet):
     elif element["mode"]=="over":
       notFindableYet.pop(e)
       startElement=reverseGrid[element["need"][1]]
-      middleElement=reverseGrid[element["need"][0]]
+      middleElementName=element["need"][0]
+      middleElement=reverseGrid[middleElementName]
       movement=(middleElement[0]-startElement[0], middleElement[1]-startElement[1])
-      return checkAndInsertMovement(myGrid, reverseGrid, element["element"], middleElement, movement, notFindableYet)
+      return checkAndInsertMovement(myGrid, reverseGrid, element["element"], middleElementName, movement, notFindableYet)
     elif element["mode"]=="is":
       notFindableYet.pop(e)
       myTuple=reverseGrid[element["need"][0]]
@@ -158,82 +158,14 @@ def solve(part):
     return str(reverseGrid["SHOVEL"][0])+","+str(reverseGrid["SHOVEL"][1])
 
   print(notFindableYet)
-  print(list(reverseGrid.keys()))
+  # print("findable", list(reverseGrid.keys()))
+  print(len(reverseGrid))
   print(len(notFindableYet))
+
+  # print("not findable", set([x["element"] for x in notFindableYet]))
+
   print(reverseGrid["X"])
 
-
-
-  # myGrid={x:"#" for x in myGrid.keys()}
-  # keys=list(myGrid.keys())
-
-  # minx=min(x[0] for x in keys)
-  # miny=min(x[1] for x in keys)
-  # keys=[(x[0]-minx, x[1]-miny) for x in keys]
-  # maxX=max(x[0] for x in keys)
-  # maxY=max(x[1] for x in keys)
-  # keys=[((x[0]//35),(x[1]//35)) for x in keys]
-  # stampaGrid(keys)
-
-  # segmentdiagonal=[]
-  # segmentAntidiagonal=[]
-
-  # for key in keys:
-  #   for innerKey in keys:
-  #     count=0
-  #     if key==innerKey:
-  #       continue
-  #     if(innerKey[1]-key[1]==0 or innerKey[0]-key[0]==0):
-  #       continue
-  #     direction=(innerKey[1]-key[1])/ (innerKey[0]-key[0])
-  #     if(direction==1):
-  #       if(key[0]>innerKey[0]):
-  #         key, innerKey=innerKey, key
-  #       if((key, innerKey) not in segmentdiagonal):
-  #         segmentdiagonal.append((key, innerKey))
-  #     if(direction==-1):
-  #       if(key[0]>innerKey[0]):
-  #         key, innerKey=innerKey, key
-  #       if((key, innerKey) not in segmentAntidiagonal):
-  #         segmentAntidiagonal.append((key, innerKey))
-  # print(segmentdiagonal)
-  # print(segmentAntidiagonal)
-
-  # for element in segmentdiagonal:
-  #   q1=element[0][1]-element[0][0]
-  #   for antielement in segmentAntidiagonal:
-  #     q2=antielement[0][0]+antielement[0][1]
-  #     if((q2-q1)%2==1):
-  #       continue
-  #     if((q1+q2)%2==1):
-  #       continue
-  #     newX=(q2-q1)//2
-  #     newY=(q1+q2)//2
-
-  #     if newX<=max(element[0][0], antielement[0][0]):
-  #       print("non va bene")
-  #       # print(element, antielement, newX, newY)
-  #       continue
-  #     if newX>=min(element[1][0],  antielement[1][0]):
-  #       print("non va bene 2")
-  #       # print(element, antielement, newX, newY)
-  #       continue
-  #     if newY<=max(element[0][1], antielement[1][1]):
-  #       print("non va bene 3")
-  #       print(element, antielement, newX, newY)
-  #       continue
-  #     if newY>=min(element[1][1], antielement[0][1]):
-  #       print("non va bene 4")
-  #       continue
-  #     print("AAAAAAAA", element, antielement, newX, newY)
-
-      # if(newX<element)
-
-
-
-      
-        
-        
 
 
 print(solve(1))
