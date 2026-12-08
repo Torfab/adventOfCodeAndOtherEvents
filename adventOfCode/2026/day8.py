@@ -6,26 +6,34 @@ def parseRows(rows):
   end=int(rows[2].split(": ")[1])
   return seed, start, end
 
-def doStep(text, step):
-  start=step-1
-  end=(2*step)-1
+def findPervious(num, seed):
 
-  textValid=text[start:end]
-  return text+textValid[::-1]
+  # this sequence is a sequence of triangular number with an offset
+  # So it's a closed formula, in particular i've to find the number first
+  # and recalculate the real one to find the offset
+  step=int((1+((1+8*(num-1-(len(seed)-1)))**(1/2)))/2)
+  current=((step*(step-1))//2)+len(seed)-1
+  offSet=num-current-1
+  previousStep=step-1
+  return previousStep+(previousStep-offSet)
 
+def findPassword(seed, start, end):
+  solution=""
+  for i in range(start,end):
+    num=i
+    while(num>=len(seed)):
+      num=findPervious(num, seed)
+    solution=solution+seed[num]
+  return solution
 
-def solve():
+def solve(part):
   rows=openFile("raw.txt") 
   text, start, end=parseRows(rows)
 
-  lenText=start+end
+  if(part==2):
+    start=start+100000000000000
 
-  step=1
-  while(len(text)<lenText):
-    text=doStep(text, step)
-    # print(text)
-    step=step+1
-  return text[start-1:lenText-1]
+  return findPassword(text, start-1, start+end-1)
 
-
-print(solve())
+print(solve(1))
+print(solve(2))
