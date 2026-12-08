@@ -574,3 +574,80 @@ def triangulate(coordDistance1, coordDistance2, coordDistance3):
   if len(result)!=1:
     print("error, found", len(result), "possible solutions")
   return result.pop()
+
+# Need Matrix with linear eqution in form of num cols 0 numVariables+1, all the elements are factor of variable and last element is the offset
+# It rewrite the matrix with all solvable variables in form of everything 0, and only variable and offset valued.
+# needs gaussianFindValue(matrix, target_col) to work out a specific column
+def gaussianElimination(matrix):
+  total_rows = len(matrix)
+  if total_rows == 0:
+    return matrix
+
+  total_columns = len(matrix[0])
+  num_variables = total_columns - 1
+  current_pivot_row = 0
+
+  for target_col in range(num_variables):
+    if current_pivot_row >= total_rows:
+      break
+
+    # Find a row at or below current_pivot_row with a non-zero coefficient in target_col.
+    pivot_candidate_row = None
+    for row_idx in range(current_pivot_row, total_rows):
+      if abs(matrix[row_idx][target_col]) > 1e-9:
+        pivot_candidate_row = row_idx
+        break
+
+    # No equation constrains this variable at or below current_pivot_row; move on.
+    if pivot_candidate_row is None:
+      continue
+
+    # Move the chosen row into the current pivot position.
+    matrix[current_pivot_row], matrix[pivot_candidate_row] = matrix[pivot_candidate_row],matrix[current_pivot_row]
+
+    # Normalize the pivot row so its coefficient at target_col becomes 1.
+    pivot_value = matrix[current_pivot_row][target_col]
+    for col_idx in range(target_col, total_columns):
+      matrix[current_pivot_row][col_idx] = matrix[current_pivot_row][col_idx]/pivot_value
+
+    # Eliminate target_col from all other rows so only current_pivot_row keeps it.
+    for row_idx in range(total_rows):
+      if row_idx == current_pivot_row:
+        continue
+
+      factor = matrix[row_idx][target_col]
+      if abs(factor) <= 1e-9:
+        continue
+
+      for col_idx in range(target_col, total_columns):
+        matrix[row_idx][col_idx] = matrix[row_idx][col_idx] - factor * matrix[current_pivot_row][col_idx]
+
+    current_pivot_row += 1
+
+  return matrix
+
+# After matrix is reduced from gaussianElimination(matrix) you can workout a specific column.
+# Ideally you know which column is of the variable we are trying to find
+def gaussianFindValue(matrix, target_col):
+  num_variables = len(matrix[0]) - 1
+  for row in matrix:
+    if abs(row[target_col] - 1.0) > 1e-9:
+      continue
+
+    has_other_variables = False
+    for col_idx in range(num_variables):
+      if col_idx != target_col and abs(row[col_idx]) > 1e-9:
+        has_other_variables = True
+        break
+
+    if not has_other_variables:
+      return row[-1]
+
+  return None
+
+# Having a nodeToIndex dict that save key:value as nameofvariable:columns it find result looked for
+# matrix have to ba an n+1 x m with n num of variables and m num of equations
+# element is name how you saved the column in nodetoindex cit
+def gaussianFindValueFromName(matrix, nodeToIndex, element):
+  solvedMatrix=gaussianElimination(matrix)
+  return gaussianFindValue(solvedMatrix, nodeToIndex[element])
