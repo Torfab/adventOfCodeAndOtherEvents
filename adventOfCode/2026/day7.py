@@ -103,7 +103,19 @@ def checkIfPossible(myGrid, reverseGrid, notFindableYet):
   restart=False
   for e in reversed(range(len(notFindableYet))):
     element=notFindableYet[e]
-    if reverseGrid.get(element["element"])!=None and element["mode"]!="found":
+    if element["mode"]=="found" and reverseGrid.get(element["element"])!=None:
+      midName=element["element"]
+      midCoord=reverseGrid[midName]
+      a, b=element["need"][0], element["need"][1]
+      if reverseGrid.get(a)!=None and reverseGrid.get(b)==None:
+        diff=(midCoord[0]-reverseGrid[a][0], midCoord[1]-reverseGrid[a][1])
+        insertGridReverseGrid(myGrid, reverseGrid, b, sumTupleValueByValue(midCoord, diff))
+        restart=True
+      elif reverseGrid.get(b)!=None and reverseGrid.get(a)==None:
+        diff=(midCoord[0]-reverseGrid[b][0], midCoord[1]-reverseGrid[b][1])
+        insertGridReverseGrid(myGrid, reverseGrid, a, sumTupleValueByValue(midCoord, diff))
+        restart=True
+    elif reverseGrid.get(element["element"])!=None and element["mode"]!="found":
       popped=notFindableYet.pop(e)
       if(popped["mode"]=="between"):
         print("successo", popped)
