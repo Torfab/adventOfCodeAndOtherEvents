@@ -137,6 +137,15 @@ def solve(part):
   real2=(29,59)
   real3=(56,35)
 
+  if part==3:
+    d1=eucledianDistance(newGrid[1], newGrid[2026])
+    d2=eucledianDistance(newGrid[2], newGrid[2026])
+    d3=eucledianDistance(newGrid[3], newGrid[2026])
+
+    result=triangulate((real1,d1), (real2,d2), (real3,d3))
+
+    return ",".join([str(x) for x in result])
+
   #normalize putting coord 1 as origin
   movement= (-real1[0], -real1[1])
   real1=sumTupleValueByValue(real1, movement)
@@ -160,3 +169,7 @@ def solve(part):
 
 print(solve(1))
 print(solve(2))
+# print(solve(3))
+# I WANTED tto triangulate the result, but i used naive manhattan traingulation... 
+# I implemented a eucledian triangulation and it works (with float tolerance) and wanted to save it on solve 3
+# It's faster aswel

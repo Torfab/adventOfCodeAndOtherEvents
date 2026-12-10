@@ -581,8 +581,8 @@ def hartley_Entropy(coords):
   # Total bounding-box entropy (log2(width * height))
   return entropy_y + entropy_x
 
-#Useful for triangulation
-def buildCircleCoordinatesFromDistance(coordinate, distance):
+#Useful for triangulateManhattan
+def buildManhattanCoordinatesFromDistance(coordinate, distance):
   circle=set()
   for i in range(0, distance+1):
     circle.add(sumTupleValueByValue(coordinate, (i, distance-i)))
@@ -591,16 +591,66 @@ def buildCircleCoordinatesFromDistance(coordinate, distance):
     circle.add(sumTupleValueByValue(coordinate, (-i, -(distance-i))))
   return circle
 
-#triangulate a cell in a grid, need argument as tuple (coord, distance)
-def triangulate(coordDistance1, coordDistance2, coordDistance3):
-  circle1=buildCircleCoordinatesFromDistance(coordDistance1[0], coordDistance1[1])
-  circle2=buildCircleCoordinatesFromDistance(coordDistance2[0], coordDistance2[1])
-  circle3=buildCircleCoordinatesFromDistance(coordDistance3[0], coordDistance3[1])
+#triangulate a cell in a grid with manhattan distance, need argument as tuple (coord, distance)
+def triangulateManhattan(coordDistance1, coordDistance2, coordDistance3):
+  circle1=buildManhattanCoordinatesFromDistance(coordDistance1[0], coordDistance1[1])
+  circle2=buildManhattanCoordinatesFromDistance(coordDistance2[0], coordDistance2[1])
+  circle3=buildManhattanCoordinatesFromDistance(coordDistance3[0], coordDistance3[1])
   result=circle1&circle2&circle3
 
   if len(result)!=1:
     print("error, found", len(result), "possible solutions")
   return result.pop()
+
+#for floating point coords
+def isClose(a,b, tolerance=1e-6):
+  return abs(a[0]-b[0]) <= tolerance and abs(a[1]-b[1]) <= tolerance
+
+# real triangulation, need argument coordsAndDistance is a tuple (coord, distance)
+def triangulate(coordsAndDistance1, coordsAndDistance2, coordsAndDistance3):
+  intersections1=circleIntersections(coordsAndDistance1, coordsAndDistance2)
+  intersections2=circleIntersections(coordsAndDistance2, coordsAndDistance3)
+  intersections3=circleIntersections(coordsAndDistance1, coordsAndDistance3)
+
+  for a in intersections1:
+    if (any(isClose(a, b) for b in intersections2) and any(isClose(a, b) for b in intersections3)):
+      return (round(a[0]), round(a[1]))
+  return None 
+
+#triangulate a cell in a grid, need argument as tuple (coord, distance)
+def circleIntersections(coordsAndDistance1, coordsAndDistance2, eps=1e-9):
+  coords1=coordsAndDistance1[0]
+  radius1=coordsAndDistance1[1]
+  
+  coords2=coordsAndDistance2[0]
+  radius2=coordsAndDistance2[1]
+
+  x0, y0 = coords1
+  x1, y1 = coords2
+  dx, dy = x1 - x0, y1 - y0
+  distance = (dx*dx + dy*dy)**(1/2)
+
+  # no solution: same center, circles too far apart, one inside the other, 
+  if distance < eps or distance > radius1 + radius2 + eps or distance < abs(radius1 - radius2) - eps:
+    return []
+
+  # a = distance from p0 to the midpoint of the chord joining the two intersections
+  a = ((radius1**2) - (radius2**2) + distance**2) / (2*distance)
+  h2 = radius1**2 - a*a
+  h = (max(h2, 0))**(1/2)  # max() guards against tiny negative values from float error
+
+  # midpoint of the chord
+  mx = x0 + a * dx / distance
+  my = y0 + a * dy / distance
+
+  # offset perpendicular to the line between the centers
+  ox = h * dy / distance
+  oy = h * dx / distance
+
+  if h < eps:  # tangent: a single point
+    return [(mx, my)]
+  return [(mx + ox, my - oy), (mx - ox, my + oy)]
+
 
 # Need Matrix with linear eqution in form of num cols 0 numVariables+1, all the elements are factor of variable and last element is the offset
 # It rewrite the matrix with all solvable variables in form of everything 0, and only variable and offset valued.
