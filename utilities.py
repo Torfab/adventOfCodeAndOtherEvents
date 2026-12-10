@@ -322,7 +322,34 @@ def removeRowsAndColumnsFromGrid(grid, rowsToRemove=[], columnsToRemove=[]):
     newGrid[(columnShift[k[0]], rowsShift[k[1]])]= value
 
   return newGrid
-  
+
+
+#Standard BFS that works from a list of startingPoints, to a collection of endPoints, avoiding a collection of walls, it returns how many steps it needs to reach it
+def standardBFS(startPoints, endPoints, walls):
+  if any(s in endPoints for s in startPoints):
+    return 0
+  directions=fromDistanceBuildSetOfDirections(1)
+  border=list(startPoints)
+  visited=set(border)
+  step=0
+  while(border):
+    newBorder=[]
+    step=step+1
+    while(border):
+      # print(border,step)
+      element=border.pop()
+      for d in directions:
+        tentative=sumTupleValueByValue(element, d)
+        if tentative in visited or tentative in walls:
+          continue
+        if tentative in endPoints:
+          return step
+        else:
+          newBorder.append(tentative)
+          visited.add(tentative)
+    border=newBorder
+  return -1
+
 
 def homeMadePermutationsDeprecated(elements, subPermutation, totalLength, result):
   """
