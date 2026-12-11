@@ -728,3 +728,30 @@ def gaussianFindValue(matrix, target_col):
 def gaussianFindValueFromName(matrix, nodeToIndex, element):
   solvedMatrix=gaussianElimination(matrix)
   return gaussianFindValue(solvedMatrix, nodeToIndex[element])
+
+
+# This utility function merge intervals in a list.
+# We need the list of all the possible intervals to merge as list of tuples(int int)
+# It yeld result in O(n logn) the logn used to sort it
+def merge_intervals(intervals):
+  if not intervals:
+    return []
+
+  # Keep only non-empty ranges and sort by start, then end
+  valid = [(lo, hi) for lo, hi in intervals if lo <= hi]
+  if not valid:
+    return []
+
+  valid.sort()
+  merged = [valid[0]]
+
+  for lo, hi in valid[1:]:
+    prev_lo, prev_hi = merged[-1]
+    # Merge overlapping or adjacent integer intervals (e.g. (1, 3) and (4, 6) -> (1, 6))
+    if lo <= prev_hi + 1:
+      if hi > prev_hi:
+        merged[-1] = (prev_lo, hi)
+    else:
+      merged.append((lo, hi))
+
+  return merged
