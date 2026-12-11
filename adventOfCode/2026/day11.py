@@ -70,29 +70,30 @@ def solve2(val):
     # print("a",acc)
   return acc
 
-def doReverseInstruction(instruction, acc):
+def doReverseInstruction(instruction, interval):
+  # print(instruction, interval)
   if(instruction["op"]=="sum"):
-    return acc-instruction["value"]
+    return (interval[0]-instruction["value"], interval[1]-instruction["value"])
   else:
-    return instruction["value"]-acc
+    return (instruction["value"]-interval[1], instruction["value"]-interval[0])
 
-def checkReverseInstruction(instruction, acc):
+def checkReverseInstruction(instruction, interval):
   solutions=set()
   if instruction.get("condition"):
-    tentative=doReverseInstruction(instruction, acc)
+    tentative=doReverseInstruction(instruction, interval)
     if instruction.get("gt"):
-      if acc<=instruction["comparisonValue"]:
-        solutions.add(acc)
+      if interval<=instruction["comparisonValue"]:
+        solutions.add(interval)
       if tentative>instruction["comparisonValue"]:
         solutions.add(tentative)
     else:
-      if acc>=instruction["comparisonValue"]:
-        solutions.add(acc)
+      if interval>=instruction["comparisonValue"]:
+        solutions.add(interval)
       if tentative<instruction["comparisonValue"]:
         # print("PROBLEMA", tentative, instruction["comparisonValue"])
         solutions.add(tentative)
   else:
-    solutions.add(doReverseInstruction(instruction, acc))
+    solutions.add(doReverseInstruction(instruction, interval))
   return solutions
 
 def unionIntervals(interval1, interval2):
@@ -101,11 +102,66 @@ def unionIntervals(interval1, interval2):
   else:
     intervalLeft, intervalRight=interval2, interval1
 
-  if intervalLeft[1]<intervalRight[0]:
+  if intervalLeft[1]<(intervalRight[0]-1):
     return[intervalLeft, intervalRight]
   else:
     return [(intervalLeft[0], max(intervalLeft[1], intervalRight[1]))]
-  
+
+def insertInInterval(newIntervals, interval):
+  # print("inserting interval", interval, "in", newIntervals)
+  inserted=False
+  toDelete=[]
+  funIdx=-1
+  for i in range(len(newIntervals)):
+    tentative=unionIntervals(interval, newIntervals[i])
+    if len(tentative)==2:
+      continue
+    if len(tentative)==1:
+      tentative=tentative[0]
+      if(inserted):
+        newIntervals[funIdx]=tentative
+        toDelete.append(i)
+      else:
+        funIdx=i
+        inserted=True
+      newIntervals[i]=tentative
+      interval=tentative
+  for idx in reversed(toDelete):
+    newIntervals.pop(idx)
+  if(inserted):
+    return 
+  else:
+    newIntervals.append(interval)
+    newIntervals.sort()
+
+def doReverseConditionInstruction(instruction, intervals, gt, b):
+  newIntervals=[]
+  if(gt):
+    for interval in intervals:
+      oldX=doReverseInstruction(instruction, interval)
+      if(interval[1]<=b):
+        insertInInterval(newIntervals,interval)
+      elif (interval[0]>b):
+          pass
+      else:
+        insertInInterval(newIntervals, (interval[0], min(b,interval[1])))
+
+
+      if oldX[1]>=b:
+        insertInInterval(newIntervals, (max(b, oldX[0]), oldX[1]))
+  else:
+    for interval in intervals:
+      oldX=doReverseInstruction(instruction, interval)
+      if(interval[0]>=b):
+        insertInInterval(newIntervals,interval)
+      elif(interval[1]<b):
+        pass
+      else:
+        insertInInterval(newIntervals, (max(b,interval[0]), interval[1]))
+      if oldX[0]<=b:
+        insertInInterval(newIntervals, (oldX[0], min(b, oldX[1]) ))
+
+  return newIntervals
 
 def solve1(part):
   rows=openFile("raw.txt")
@@ -114,20 +170,29 @@ def solve1(part):
   #reversePath
   intervals=[(2026,2026)]
   for instruction in reversed(instructions):
-    newBorder=set()
-    print(instruction)
-    for interval in intervals:
-      solutions=checkReverseInstruction(instruction, interval)
-      newBorder=newBorder.union(solutions)
-    border=newBorder
-    print(border)
-  return border
+    if instruction.get("condition"):
+      
+      a=instruction.get("value")
+      b=instruction.get("comparisonValue")
+      intervals=doReverseConditionInstruction(instruction, intervals, instruction.get("gt"), b)
+      # print(intervals)
+    else:
+      intervals=[doReverseInstruction(instruction, interval) for interval in intervals]
+    print("ho fatto", instruction, "ora abbiamo", len(intervals))
+    # print()
+    # print()
+      
+  return intervals
 
 result=solve1(2)
-print(len(result))
+# print(result)
 
-for i in result:
-  # print("provo", i)
-  print(solve2(i))
+sacchetto=0
+for interval in result:
+  sacchetto=sacchetto+1+interval[1]-interval[0]
+    
+print(sacchetto)
 
-
+# for j in range(2380, 2390):
+  
+#   print("valuto", j, solve2(j))
